@@ -15,6 +15,14 @@ mcp/      # MCP Tools（规划中）
 | --- | --- | --- |
 | [tech-guide-html](skills/tech-guide-html) | Skill | 从程序员视角生成单文件、带内联 SVG 架构配图的可视化 HTML 技术教程，并附最小化可运行 Demo |
 
+## 目录约定
+
+每个 skill / mcp 目录自包含，便于单独安装和阅读：
+
+- `SKILL.md`（或工具入口）：Agent 实际读取的指令
+- `README.md`：面向人的介绍，含图示与使用示例
+- `assets/*.svg`：README 引用的图示，仓库内联、零外部依赖
+
 ## 安装
 
 单个 skill 可直接复制到 Agent 的 skills 目录：

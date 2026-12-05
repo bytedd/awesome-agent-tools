@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-label="tech-guide-html 工作流：触发场景、执行步骤、产出物">
+  <rect x="0" y="0" width="960" height="300" rx="12" fill="#f6f8fa"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+
+    <!-- 列标题 -->
+    <rect x="24" y="28" width="8" height="8" rx="2" fill="#8c959f"/>
+    <text x="40" y="37" font-size="12" font-weight="600" fill="#656d76">触发场景</text>
+    <rect x="340" y="28" width="8" height="8" rx="2" fill="#0969da"/>
+    <text x="356" y="37" font-size="12" font-weight="600" fill="#656d76">执行步骤</text>
+    <rect x="656" y="28" width="8" height="8" rx="2" fill="#0969da"/>
+    <text x="672" y="37" font-size="12" font-weight="600" fill="#656d76">产出物</text>
+
+    <!-- 第一列：触发场景 -->
+    <g>
+      <rect x="24" y="56" width="280" height="64" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="24" y="56" width="4" height="64" rx="2" fill="#8c959f"/>
+      <text x="44" y="93" font-size="13" fill="#1f2328">「给我一个 xxx 技术教程」</text>
+
+      <rect x="24" y="134" width="280" height="64" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="24" y="134" width="4" height="64" rx="2" fill="#8c959f"/>
+      <text x="44" y="171" font-size="13" fill="#1f2328">「快速搞懂陌生技术 / 工具 / 框架」</text>
+
+      <rect x="24" y="212" width="280" height="64" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="24" y="212" width="4" height="64" rx="2" fill="#8c959f"/>
+      <text x="44" y="249" font-size="13" fill="#1f2328">「要架构图 + 逐行解剖 + 避坑」</text>
+    </g>
+
+    <!-- 箭头 1 -->
+    <line x1="310" y1="166" x2="330" y2="166" stroke="#8c959f" stroke-width="2"/>
+    <polygon points="330,161 338,166 330,171" fill="#8c959f"/>
+
+    <!-- 第二列：执行步骤 -->
+    <g>
+      <rect x="340" y="56" width="280" height="64" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+      <circle cx="366" cy="88" r="11" fill="#0969da"/>
+      <text x="366" y="92" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+      <text x="386" y="82" font-size="14" font-weight="600" fill="#1f2328">明确目标技术与读者基线</text>
+      <text x="386" y="102" font-size="12" fill="#656d76">默认读者：有经验的工程师</text>
+
+      <rect x="340" y="134" width="280" height="64" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+      <circle cx="366" cy="166" r="11" fill="#0969da"/>
+      <text x="366" y="170" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+      <text x="386" y="160" font-size="14" font-weight="600" fill="#1f2328">按 6 大核心模块组织内容</text>
+      <text x="386" y="180" font-size="12" fill="#656d76">6 个模块 + 1 个实战 Demo</text>
+
+      <rect x="340" y="212" width="280" height="64" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+      <circle cx="366" cy="244" r="11" fill="#0969da"/>
+      <text x="366" y="248" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+      <text x="386" y="238" font-size="14" font-weight="600" fill="#1f2328">输出为单文件 HTML</text>
+      <text x="386" y="258" font-size="12" fill="#656d76">全部内容写进一个 html 代码块</text>
+    </g>
+
+    <!-- 箭头 2 -->
+    <line x1="626" y1="166" x2="646" y2="166" stroke="#8c959f" stroke-width="2"/>
+    <polygon points="646,161 654,166 646,171" fill="#8c959f"/>
+
+    <!-- 第三列：产出物 -->
+    <g>
+      <rect x="656" y="56" width="280" height="64" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="672" y="82" font-size="14" font-weight="600" fill="#1f2328">单文件 HTML</text>
+      <text x="672" y="102" font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&lt;技术名&gt;-guide.html</text>
+
+      <rect x="656" y="134" width="280" height="64" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="672" y="160" font-size="14" font-weight="600" fill="#1f2328">离线可开</text>
+      <text x="672" y="180" font-size="12" fill="#656d76">内联 CSS + 原生 SVG，零 CDN</text>
+
+      <rect x="656" y="212" width="280" height="64" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="672" y="238" font-size="14" font-weight="600" fill="#1f2328">最小化可运行 Demo</text>
+      <text x="672" y="258" font-size="12" fill="#656d76">启动 → 输入 → 执行 → 输出 → 验证</text>
+    </g>
+
+  </g>
+</svg>

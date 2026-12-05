@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="312" viewBox="0 0 960 312" role="img" aria-label="tech-guide-html 内容结构：6 大核心模块与最小化实战 Demo">
+  <rect x="0" y="0" width="960" height="312" rx="12" fill="#f6f8fa"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+
+    <!-- 1 底层原理 -->
+    <rect x="26" y="24" width="292" height="124" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="54" cy="52" r="13" fill="#57606a"/>
+    <text x="54" y="56" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="78" y="57" font-size="15" font-weight="600" fill="#1f2328">底层原理</text>
+    <line x1="42" y1="74" x2="302" y2="74" stroke="#eaeef2"/>
+    <circle cx="50" cy="96" r="2.5" fill="#8c959f"/>
+    <text x="60" y="100" font-size="12.5" fill="#32383f">一句话或核心公式概括本质</text>
+    <circle cx="50" cy="118" r="2.5" fill="#8c959f"/>
+    <text x="60" y="122" font-size="12.5" fill="#32383f">内联 SVG 架构图 + 请求链路</text>
+
+    <!-- 2 项目如何关联与上手 -->
+    <rect x="334" y="24" width="292" height="124" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="362" cy="52" r="13" fill="#57606a"/>
+    <text x="362" y="56" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="386" y="57" font-size="15" font-weight="600" fill="#1f2328">项目如何关联与上手</text>
+    <line x1="350" y1="74" x2="610" y2="74" stroke="#eaeef2"/>
+    <circle cx="358" cy="96" r="2.5" fill="#8c959f"/>
+    <text x="368" y="100" font-size="12.5" fill="#32383f">接入真实项目的方式</text>
+    <circle cx="358" cy="118" r="2.5" fill="#8c959f"/>
+    <text x="368" y="122" font-size="12.5" fill="#32383f">目录结构 + 最小可用配置</text>
+
+    <!-- 3 核心概念拆解 -->
+    <rect x="642" y="24" width="292" height="124" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="670" cy="52" r="13" fill="#57606a"/>
+    <text x="670" y="56" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+    <text x="694" y="57" font-size="15" font-weight="600" fill="#1f2328">核心概念拆解</text>
+    <line x1="658" y1="74" x2="918" y2="74" stroke="#eaeef2"/>
+    <circle cx="666" cy="96" r="2.5" fill="#8c959f"/>
+    <text x="676" y="100" font-size="12.5" fill="#32383f">概念 · 程序员类比 · 注意点表</text>
+    <circle cx="666" cy="118" r="2.5" fill="#8c959f"/>
+    <text x="676" y="122" font-size="12.5" fill="#32383f">第二张 SVG 层级 / 交互图</text>
+
+    <!-- 4 核心配置逐行解剖 -->
+    <rect x="26" y="164" width="292" height="124" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="54" cy="192" r="13" fill="#57606a"/>
+    <text x="54" y="196" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+    <text x="78" y="197" font-size="15" font-weight="600" fill="#1f2328">核心配置逐行解剖</text>
+    <line x1="42" y1="214" x2="302" y2="214" stroke="#eaeef2"/>
+    <circle cx="50" cy="236" r="2.5" fill="#8c959f"/>
+    <text x="60" y="240" font-size="12.5" fill="#32383f">生产级完整配置或代码示例</text>
+    <circle cx="50" cy="258" r="2.5" fill="#8c959f"/>
+    <text x="60" y="262" font-size="12.5" fill="#32383f">逐行中文注释 + 高频特性卡片</text>
+
+    <!-- 5 高频避坑指南 -->
+    <rect x="334" y="164" width="292" height="124" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="362" cy="192" r="13" fill="#57606a"/>
+    <text x="362" y="196" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+    <text x="386" y="197" font-size="15" font-weight="600" fill="#1f2328">高频避坑指南</text>
+    <line x1="350" y1="214" x2="610" y2="214" stroke="#eaeef2"/>
+    <circle cx="358" cy="236" r="2.5" fill="#8c959f"/>
+    <text x="368" y="240" font-size="12.5" fill="#32383f">4~6 个真实踩坑点</text>
+    <circle cx="358" cy="258" r="2.5" fill="#8c959f"/>
+    <text x="368" y="262" font-size="12.5" fill="#32383f">排查方法 + 解决方案</text>
+
+    <!-- 6 经典最小化实战 Demo（重点） -->
+    <rect x="642" y="164" width="292" height="124" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <circle cx="670" cy="192" r="13" fill="#0969da"/>
+    <text x="670" y="196" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+    <text x="694" y="197" font-size="15" font-weight="600" fill="#1f2328">经典最小化实战 Demo</text>
+    <line x1="658" y1="214" x2="918" y2="214" stroke="#b6e3ff"/>
+    <circle cx="666" cy="236" r="2.5" fill="#0969da"/>
+    <text x="676" y="240" font-size="12.5" fill="#32383f">完整可运行 · 最小化 · 经典场景</text>
+    <circle cx="666" cy="258" r="2.5" fill="#0969da"/>
+    <text x="676" y="262" font-size="12.5" fill="#32383f">启动 → 输入 → 执行 → 输出 → 验证</text>
+
+  </g>
+</svg>
