@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识点讲解 · HTML 图解模板</title>
+<style>
+:root {
+  color-scheme: light;
+  --accent: #326ce5;
+  --accent-dark: #2559c7;
+  --accent-soft: #eaf1fe;
+  --accent-line: #c7d9fa;
+  --background: #f7f9fc;
+  --surface: #fff;
+  --text: #1e293b;
+  --secondary: #475569;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --green: #15803d;
+  --green-soft: #f0fdf4;
+  --amber: #92400e;
+  --amber-soft: #fffbeb;
+  --code: #0f172a;
+  --sidebar-width: 260px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--background); color: var(--text); }
+.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; width: var(--sidebar-width); background: var(--surface); border-right: 1px solid var(--border); padding: 28px 20px; overflow-y: auto; }
+.brand { font-size: 19px; line-height: 1.35; font-weight: 750; color: var(--accent); margin: 0 0 8px; }
+.subtitle { font-size: 13px; color: var(--muted); margin: 0 0 28px; }
+.nav-title { font-size: 13px; font-weight: 650; color: var(--muted); margin: 0 0 10px 10px; }
+.nav-list { list-style: none; margin: 0; padding: 0; }
+.nav-list li + li { margin-top: 4px; }
+.nav-list a { display: block; border-left: 3px solid transparent; padding: 9px 11px; border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--secondary); }
+.nav-list a:hover { background: #f1f5f9; }
+.nav-list a[aria-current="location"] { background: var(--accent-soft); color: var(--accent-dark); font-weight: 650; border-left-color: var(--accent); }
+.reader-start { font-size: 13px; line-height: 1.7; color: var(--secondary); border: 1px dashed #cbd5e1; border-radius: 9px; padding: 14px; background: #f8fafc; }
+.sidebar .reader-start { margin-top: 30px; }
+.reader-start strong { display: block; color: var(--text); margin-bottom: 4px; }
+.mobile-nav, .main .reader-start { display: none; }
+.main { margin-left: var(--sidebar-width); width: min(calc(100% - var(--sidebar-width)), 1000px); padding: 48px 56px 88px; }
+.chapter { scroll-margin-top: 26px; margin-bottom: 64px; }
+h1, h2, h3 { line-height: 1.35; font-weight: 720; letter-spacing: -.02em; }
+h1 { font-size: clamp(28px, 4vw, 40px); margin: 0 0 14px; }
+h2 { font-size: clamp(23px, 3vw, 29px); margin: 0 0 18px; }
+h3 { font-size: 20px; margin: 27px 0 12px; }
+p { margin: 0 0 16px; color: var(--secondary); }
+strong { color: var(--text); }
+a { color: var(--accent-dark); text-underline-offset: 3px; }
+.lead { font-size: 18px; color: var(--text); }
+.card, .diagram-box { margin: 22px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: 0 1px 3px rgba(15, 23, 42, .035); }
+.callout { border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--accent-soft); padding: 16px 19px; margin: 22px 0; }
+.callout.green { border-color: var(--green); background: var(--green-soft); }
+.callout.amber { border-color: var(--amber); background: var(--amber-soft); }
+.callout p:last-child, .card p:last-child { margin-bottom: 0; }
+.table-wrap { margin: 22px 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: #f8fafc; font-weight: 650; }
+tr:last-child td { border-bottom: 0; }
+code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; font: .9em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+pre { background: var(--code); color: #e2e8f0; padding: 18px; border-radius: 10px; overflow-x: auto; line-height: 1.6; }
+pre code { background: none; color: inherit; padding: 0; overflow-wrap: normal; }
+.controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.btn, .step-choice { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 13px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn.primary { border-color: var(--accent); color: white; background: var(--accent); }
+.btn:hover:not(:disabled), .step-choice:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary:hover:not(:disabled) { background: var(--accent-dark); }
+.btn:disabled, .step-choice:disabled { opacity: .48; cursor: not-allowed; }
+.btn:focus-visible, .step-choice:focus-visible, .nav-list a:focus-visible, select:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.step-status { color: var(--accent-dark); font-size: 14px; font-weight: 650; margin-left: auto; }
+.step-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.step-choice[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent); }
+.diagram-canvas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(36px, .7fr) minmax(0, 1fr); align-items: center; gap: 8px; min-height: 132px; }
+.scene-actor { min-width: 0; border: 1px solid #cbd5e1; border-radius: 12px; padding: 15px 11px; text-align: center; background: #f8fafc; overflow-wrap: anywhere; }
+.scene-actor.active { background: var(--accent-soft); border: 2px solid var(--accent); }
+.scene-actor.done { background: var(--green-soft); border-color: var(--green); }
+.actor-label { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.actor-state { font-size: 13px; color: var(--secondary); min-height: 25px; }
+.connection { position: relative; display: grid; align-items: center; min-height: 72px; }
+.connection .line { height: 2px; width: 100%; background: #cbd5e1; position: relative; }
+.connection .line::after { content: ""; position: absolute; right: 0; top: -4px; border-left: 8px solid #cbd5e1; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.connection.active .line { background: var(--accent); height: 3px; }
+.connection.active .line::after { border-left-color: var(--accent); }
+.packet { justify-self: center; position: absolute; left: 50%; top: 0; transform: translateX(-50%); background: var(--accent); color: white; border-radius: 6px; font-size: 12px; line-height: 1.4; white-space: nowrap; padding: 4px 8px; }
+.packet[hidden] { display: none; }
+.step-explain { margin-top: 16px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 15px 17px; min-height: 94px; }
+.step-explain strong { display: block; color: var(--accent-dark); margin-bottom: 4px; }
+.step-explain p { margin-bottom: 0; }
+.diagram-caption { margin: 13px 0 0; font-size: 13px; text-align: center; color: var(--muted); }
+.state-table { margin: 14px 0 0; }
+details { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 16px; margin: 12px 0; }
+summary { font-weight: 650; color: var(--text); cursor: pointer; }
+details p { margin: 10px 0 0; }
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .mobile-nav { display: block; position: sticky; top: 0; z-index: 3; padding: 10px 18px; background: rgba(255, 255, 255, .97); border-bottom: 1px solid var(--border); }
+  .mobile-nav select { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: white; }
+  .main { margin: 0; width: 100%; padding: 28px 20px 64px; }
+  .main .reader-start { display: block; margin-bottom: 25px; }
+  .chapter { scroll-margin-top: 70px; margin-bottom: 48px; }
+}
+@media (max-width: 480px) {
+  .card, .diagram-box { padding: 14px; }
+  .step-status { margin-left: 0; width: 100%; }
+  .diagram-canvas { gap: 4px; grid-template-columns: minmax(0, 1fr) minmax(28px, .5fr) minmax(0, 1fr); }
+  .scene-actor { padding: 11px 5px; }
+  .actor-label { font-size: 14px; }
+  th, td { padding: 9px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<!-- Replace the sample title, baseline, chapters and scenario before delivery. -->
+<aside class="sidebar">
+  <div class="brand">消息传递图解</div>
+  <div class="subtitle">从一个程序到另一个程序</div>
+  <nav aria-label="章节目录">
+    <div class="nav-title">章节目录</div>
+    <ul class="nav-list">
+      <li><a href="#intro" aria-current="location">为什么需要传递消息</a></li>
+      <li><a href="#walkthrough">消息传递逐步演示</a></li>
+      <li><a href="#quiz">小结与自测</a></li>
+    </ul>
+  </nav>
+  <aside class="reader-start"><strong>读者起点</strong><span>已了解程序如何运行；从两个程序需要交换数据讲起。</span></aside>
+</aside>
+<div class="mobile-nav"><select aria-label="章节目录"><option value="">跳转到章节</option></select></div>
+<main class="main">
+  <section class="chapter" id="intro">
+    <h1>消息怎样从程序 A 到程序 B？</h1>
+    <div class="reader-start"><strong>读者起点</strong><span>已了解程序如何运行；从两个程序需要交换数据讲起。</span></div>
+    <p class="lead">假设程序 A 已经得到一份数据，想把数据交给程序 B。我们先看看一次最简单的单向消息传递。</p>
+    <div class="callout"><p>A 发起发送，消息经过通信路径，B 收到数据。具体协议可能有更多步骤，下面的简化演示只展示这三个阶段。</p></div>
+  </section>
+  <section class="chapter" id="walkthrough">
+    <h2>消息传递逐步演示</h2>
+    <p>点击发送消息，再推进每一步，观察谁在处理消息、路径和接收状态怎样变化。</p>
+    <figure class="diagram-box stepper" data-demo="message">
+      <div class="controls" aria-label="演示控制">
+        <button class="btn primary" data-action="start" type="button">发送消息</button>
+        <button class="btn" data-action="prev" type="button" disabled>上一步</button>
+        <button class="btn" data-action="next" type="button" disabled>下一步</button>
+        <button class="btn" data-action="reset" type="button">重置</button>
+        <span class="step-status" data-ui="progress">初始状态 · 0 / 3</span>
+      </div>
+      <div class="step-picker" aria-label="选择演示步骤">
+        <button class="step-choice" data-goto="1" type="button" aria-pressed="false">1. 发出消息</button>
+        <button class="step-choice" data-goto="2" type="button" aria-pressed="false">2. 传递中</button>
+        <button class="step-choice" data-goto="3" type="button" aria-pressed="false">3. 接收消息</button>
+      </div>
+      <div class="diagram-canvas" aria-label="发送方、通信路径和接收方的状态图">
+        <div class="scene-actor" data-actor="sender"><div class="actor-label">程序 A</div><div class="actor-state" data-ui="sender">准备发送</div></div>
+        <div class="connection" data-actor="path"><div class="packet" data-ui="packet" hidden>消息</div><div class="line"></div></div>
+        <div class="scene-actor" data-actor="receiver"><div class="actor-label">程序 B</div><div class="actor-state" data-ui="receiver">等待接收</div></div>
+      </div>
+      <div class="step-explain" aria-live="polite"><strong data-ui="title">初始状态</strong><p data-ui="description">程序 A 准备好数据，程序 B 等待接收。</p></div>
+      <div class="table-wrap state-table"><table><thead><tr><th>参与者</th><th>当前状态</th></tr></thead><tbody><tr><td>程序 A</td><td data-ui="sender-table">准备发送</td></tr><tr><td>程序 B</td><td data-ui="receiver-table">等待接收</td></tr><tr><td>消息位置</td><td data-ui="message-table">尚未发出</td></tr></tbody></table></div>
+      <figcaption class="diagram-caption">图和状态表同步显示每一步的结果。可以回退、跳到某一步或重置后重新执行。</figcaption>
+    </figure>
+  </section>
+  <section class="chapter" id="quiz">
+    <h2>小结与自测</h2>
+    <details><summary>程序 B 在什么时候已经收到数据？</summary><p>在第 3 步，B 收到消息之后。第 2 步只表示消息还在传递。</p></details>
+  </section>
+</main>
+<script>
+(() => {
+  const navLinks = [...document.querySelectorAll('.nav-list a')];
+  const mobileSelect = document.querySelector('.mobile-nav select');
+  const navSections = navLinks.map(link => ({link, id: link.hash.slice(1), section: document.getElementById(link.hash.slice(1))})).filter(item => item.section);
+  function setCurrent(id) {
+    navSections.forEach(item => {
+      if (item.id === id) item.link.setAttribute('aria-current', 'location');
+      else item.link.removeAttribute('aria-current');
+    });
+    if (mobileSelect) mobileSelect.value = '#' + id;
+  }
+  function updateCurrent() {
+    if (!navSections.length) return;
+    let current = navSections[0];
+    const threshold = Math.min(170, window.innerHeight * .3);
+    for (const item of navSections) {
+      if (item.section.getBoundingClientRect().top <= threshold) current = item;
+    }
+    if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 4) current = navSections[navSections.length - 1];
+    setCurrent(current.id);
+  }
+  navSections.forEach(item => {
+    item.link.addEventListener('click', () => setCurrent(item.id));
+    if (mobileSelect) {
+      const option = document.createElement('option');
+      option.value = '#' + item.id;
+      option.textContent = item.link.textContent;
+      mobileSelect.appendChild(option);
+    }
+  });
+  if (mobileSelect) mobileSelect.addEventListener('change', () => {
+    if (mobileSelect.value) window.location.hash = mobileSelect.value;
+  });
+  window.addEventListener('scroll', updateCurrent, {passive:true});
+  window.addEventListener('resize', updateCurrent);
+  window.addEventListener('hashchange', updateCurrent);
+  updateCurrent();
+
+  // Each diagram uses its own state model. Adapt both data and graphics to the taught mechanism.
+  const demos = {
+    message: [
+      {title:'初始状态', description:'程序 A 准备好数据，程序 B 等待接收。', sender:'准备发送', receiver:'等待接收', location:'尚未发出', active:[], complete:[], packet:false},
+      {title:'第 1 步：发出消息', description:'A 发起发送操作，形成一份要交给 B 的消息。', sender:'已经发起发送', receiver:'等待接收', location:'从 A 发出', active:['sender'], complete:[], packet:false},
+      {title:'第 2 步：消息传递中', description:'消息经过通信路径前往 B，图中的蓝色路径标明当前正在发生的传递。', sender:'已发出', receiver:'等待接收', location:'通信路径中', active:['path'], complete:['sender'], packet:true},
+      {title:'第 3 步：B 收到消息', description:'消息到达 B，接收方获得数据。本例的单向传递结束。', sender:'已发出', receiver:'已经收到', location:'程序 B', active:['receiver'], complete:['sender'], packet:false}
+    ]
+  };
+  document.querySelectorAll('.stepper[data-demo]').forEach(demo => {
+    const stages = demos[demo.dataset.demo];
+    if (!stages || stages.length < 2) return;
+    const ui = name => demo.querySelector('[data-ui="' + name + '"]');
+    const action = name => demo.querySelector('[data-action="' + name + '"]');
+    const actors = [...demo.querySelectorAll('[data-actor]')];
+    const jumpButtons = [...demo.querySelectorAll('[data-goto]')];
+    const last = stages.length - 1;
+    let index = 0;
+    function render() {
+      const stage = stages[index];
+      ui('title').textContent = stage.title;
+      ui('description').textContent = stage.description;
+      ui('sender').textContent = stage.sender;
+      ui('receiver').textContent = stage.receiver;
+      ui('sender-table').textContent = stage.sender;
+      ui('receiver-table').textContent = stage.receiver;
+      ui('message-table').textContent = stage.location;
+      ui('packet').hidden = !stage.packet;
+      ui('progress').textContent = index === 0 ? '初始状态 · 0 / ' + last : '第 ' + index + ' / ' + last + ' 步';
+      action('prev').disabled = index === 0;
+      action('next').disabled = index === 0 || index === last;
+      action('start').disabled = index > 0 && index < last;
+      action('start').textContent = index === last ? '再次发送' : '发送消息';
+      actors.forEach(actor => {
+        const name = actor.dataset.actor;
+        actor.classList.toggle('active', stage.active.includes(name));
+        actor.classList.toggle('done', stage.complete.includes(name));
+      });
+      jumpButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.goto) === index)));
+    }
+    function goTo(step) {
+      if (step < 0 || step > last) return;
+      index = step;
+      render();
+    }
+    action('start').addEventListener('click', () => goTo(1));
+    action('prev').addEventListener('click', () => goTo(index - 1));
+    action('next').addEventListener('click', () => goTo(index + 1));
+    action('reset').addEventListener('click', () => goTo(0));
+    jumpButtons.forEach(button => button.addEventListener('click', () => goTo(Number(button.dataset.goto))));
+    render();
+  });
+})();
+</script>
+</body>
+</html>
