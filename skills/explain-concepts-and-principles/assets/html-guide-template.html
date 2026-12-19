@@ -34,6 +34,9 @@ body { margin: 0; padding-left: var(--sidebar-width); font: 16px/1.75 -apple-sys
 .nav-list { list-style: none; margin: 0; padding: 0; }
 .nav-list li + li { margin-top: 4px; }
 .nav-list a { display: block; border-left: 3px solid transparent; padding: 9px 11px; border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--secondary); }
+.nav-sublist { list-style: none; margin: 4px 0 8px 14px; padding: 0 0 0 6px; border-left: 1px solid var(--accent-line); }
+.nav-sublist a { padding: 5px 8px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.nav-list li:has(.nav-sublist [aria-current]) > a { color: var(--accent-dark); font-weight: 650; }
 .nav-list a:hover { background: #f1f5f9; }
 .nav-list a[aria-current="location"] { background: var(--accent-soft); color: var(--accent-dark); font-weight: 650; border-left-color: var(--accent); }
 .reader-start { font-size: 13px; line-height: 1.7; color: var(--secondary); border: 1px dashed #cbd5e1; border-radius: 9px; padding: 14px; background: #f8fafc; }
@@ -43,6 +46,7 @@ body { margin: 0; padding-left: var(--sidebar-width); font: 16px/1.75 -apple-sys
 .mobile-nav, .main .reader-start { display: none; }
 .main { width: 86%; margin: 0 auto; padding: 48px clamp(24px, 3vw, 56px) 88px; }
 .chapter { scroll-margin-top: 26px; margin-bottom: 64px; }
+.chapter > h3[id] { scroll-margin-top: inherit; }
 h1, h2, h3 { line-height: 1.35; font-weight: 720; letter-spacing: -.02em; }
 h1 { font-size: clamp(28px, 4vw, 40px); margin: 0 0 14px; }
 h2 { font-size: clamp(23px, 3vw, 29px); margin: 0 0 18px; }
@@ -125,6 +129,14 @@ details p { margin: 10px 0 0; }
     <ul class="nav-list">
       <li><a href="#intro" aria-current="location">为什么需要传递消息</a></li>
       <li><a href="#walkthrough">消息传递逐步演示</a></li>
+      <!-- Keep a nested list for each expanded branch, in the same order as its h3 headings. -->
+      <li>
+        <a href="#delivery-deep">下钻 A · 怎样确认送达</a>
+        <ul class="nav-sublist">
+          <li><a href="#delivery-ack">A.1 接收方回执</a></li>
+          <li><a href="#delivery-timeout">A.2 回执超时</a></li>
+        </ul>
+      </li>
       <li><a href="#quiz">小结与自测</a></li>
     </ul>
   </nav>
@@ -164,6 +176,14 @@ details p { margin: 10px 0 0; }
       <figcaption class="diagram-caption">图和状态表同步显示每一步的结果。可以回退、跳到某一步或重置后重新执行。</figcaption>
     </figure>
   </section>
+  <section class="chapter chapter-deep" id="delivery-deep">
+    <h2>下钻 A · 程序 A 怎样确认消息已经送达？</h2>
+    <p>上图让我们同时看见了两端。程序 A 只能看见自己发出了消息，它还需要来自 B 的信息。</p>
+    <h3 id="delivery-ack">A.1 接收方回执</h3>
+    <p>A 给消息编上 42 号。B 收到后回复“已收到 42 号”。A 拿到这张回执，就能确认 B 收到了对应消息。至于 B 是否处理完毕，还需要另行约定。</p>
+    <h3 id="delivery-timeout">A.2 回执超时</h3>
+    <p>如果 A 等了三秒还没收到回执，可能是消息没到，也可能是 B 已经收到了消息，但回执还在路上。此时 A 只能确定自己还没有收到确认。</p>
+  </section>
   <section class="chapter" id="quiz">
     <h2>小结与自测</h2>
     <details><summary>程序 B 在什么时候已经收到数据？</summary><p>在第 3 步，B 收到消息之后。第 2 步只表示消息还在传递。</p></details>
@@ -172,7 +192,8 @@ details p { margin: 10px 0 0; }
 <script>
 (() => {
   const navLinks = [...document.querySelectorAll('.nav-list a')];
-  const mobileSelect = document.querySelector('.mobile-nav select');
+  const mobileNav = document.querySelector('.mobile-nav');
+  const mobileSelect = mobileNav?.querySelector('select');
   const navSections = navLinks.map(link => ({link, id: link.hash.slice(1), section: document.getElementById(link.hash.slice(1))})).filter(item => item.section);
   function setCurrent(id) {
     navSections.forEach(item => {
@@ -184,11 +205,15 @@ details p { margin: 10px 0 0; }
   function updateCurrent() {
     if (!navSections.length) return;
     let current = navSections[0];
-    const threshold = Math.min(170, window.innerHeight * .3);
+    const threshold = (mobileNav?.offsetHeight || 0) + 48;
     for (const item of navSections) {
       if (item.section.getBoundingClientRect().top <= threshold) current = item;
     }
-    if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 4) current = navSections[navSections.length - 1];
+    if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 4) {
+      // Near the end, several short subsections may share the same scroll position.
+      const target = navSections.find(item => item.link.hash === location.hash);
+      current = target && target.section.getBoundingClientRect().top >= 0 ? target : navSections[navSections.length - 1];
+    }
     setCurrent(current.id);
   }
   navSections.forEach(item => {
@@ -196,7 +221,7 @@ details p { margin: 10px 0 0; }
     if (mobileSelect) {
       const option = document.createElement('option');
       option.value = '#' + item.id;
-      option.textContent = item.link.textContent;
+      option.textContent = (item.link.closest('.nav-sublist') ? '↳ ' : '') + item.link.textContent;
       mobileSelect.appendChild(option);
     }
   });

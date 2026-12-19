@@ -107,6 +107,8 @@ def validate(plan, phase):
             errors.append(f"{branch_id}: resume must be {expected} after {at}")
         if decision == "completed" and statuses[at] != "explained":
             errors.append(f"{branch_id}: completed before branching topic {at} is explained")
+        if phase == "final" and decision == "unasked":
+            errors.append(f"{branch_id}: ask the user in chat about this branch before delivery")
         if phase == "final" and decision == "accepted":
             errors.append(f"{branch_id}: accepted branch is not yet completed")
 
