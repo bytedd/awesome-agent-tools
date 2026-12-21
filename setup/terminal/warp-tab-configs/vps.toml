@@ -1,0 +1,7 @@
+name = "VPS"
+
+[[panes]]
+id = "main"
+type = "terminal"
+directory = "~"
+commands = ["ssh vps"]
