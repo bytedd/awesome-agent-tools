@@ -9,6 +9,7 @@ skills/   # Agent Skills，每个子目录一个 skill，入口为 SKILL.md
 mcp/      # MCP Tools（规划中）
 prompts/  # 各 Agent 的全局提示词（AGENTS.md）快照，按 Agent 分目录
 setup/    # Mac 装机与开发环境配置指南及交互式脚本
+clean/    # Mac 开发工具大缓存记录、收敛配置与清理指南
 ```
 
 ## 收录内容
@@ -22,6 +23,8 @@ setup/    # Mac 装机与开发环境配置指南及交互式脚本
 | [chatgpt](prompts/chatgpt) | 全局提示词 | ChatGPT（Codex 桌面端）全局 `AGENTS.md` 快照（源：`~/.codex/AGENTS.md`） |
 | [setup/python](setup/python) | 装机配置 | Mac 干净 Python（`uv`）环境原理、操作步骤与交互式 Agent 配置脚本 |
 | [setup/terminal](setup/terminal) | 装机配置 | Mac 终端与 Shell 环境：Warp + zsh 默认配置与 `~/.zprofile` / `~/.zshrc` 分工 |
+| [setup/node](setup/node) | 装机配置 | Mac 干净 Node.js（独立版 `pnpm` + `pnpm runtime`）环境原理与操作步骤 |
+| [clean/cargo](clean/cargo) | 缓存清理 | Cargo（Rust）全局编译产物（`~/.cache/target`）收敛配置与各类缓存清理命令 |
 
 ## 目录约定
 

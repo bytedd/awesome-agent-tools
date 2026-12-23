@@ -8,5 +8,5 @@
 | --- | --- | --- | --- |
 | Python | 已完成 | [python/](python) | 用 `uv` 统一管版本/虚拟环境/全局工具 + AI Agent 全局规范 + `pip` 物理锁 |
 | Go | 待补充 | — | — |
-| Node.js | 待补充 | — | — |
+| Node.js | 已完成 | [node/](node) | 独立版 `pnpm` 统一管 Node 版本（`pnpm runtime`）、硬链接包缓存与全局 CLI |
 | 终端 / Shell | 已完成 | [terminal/](terminal) | Warp 作为默认终端 + zsh 作为默认 Shell（`~/.zprofile` 与 `~/.zshrc` 分工） |
