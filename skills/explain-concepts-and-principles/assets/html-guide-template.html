@@ -27,7 +27,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; padding-left: var(--sidebar-width); font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--background); color: var(--text); }
-.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; flex-direction: column; width: var(--sidebar-width); background: var(--surface); border-right: 1px solid var(--border); padding: 28px 20px; overflow-y: auto; }
+.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; flex-direction: column; width: var(--sidebar-width); background: var(--surface); border-right: 1px solid var(--border); padding: 28px 20px 20px; overflow: hidden; }
 .brand { font-size: 19px; line-height: 1.35; font-weight: 750; color: var(--accent); margin: 0 0 8px; }
 .subtitle { font-size: 13px; color: var(--muted); margin: 0 0 28px; }
 .nav-title { font-size: 13px; font-weight: 650; color: var(--muted); margin: 0 0 10px 10px; }
@@ -40,13 +40,14 @@ body { margin: 0; padding-left: var(--sidebar-width); font: 16px/1.75 -apple-sys
 .nav-list a:hover { background: #f1f5f9; }
 .nav-list a[aria-current="location"] { background: var(--accent-soft); color: var(--accent-dark); font-weight: 650; border-left-color: var(--accent); }
 .reader-start { font-size: 13px; line-height: 1.7; color: var(--secondary); border: 1px dashed #cbd5e1; border-radius: 9px; padding: 14px; background: #f8fafc; }
-.sidebar nav { flex: 0 0 auto; margin-bottom: 30px; }
+.sidebar nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 16px; }
 .sidebar .reader-start { flex: 0 0 auto; margin-top: auto; }
 .reader-start strong { display: block; color: var(--text); margin-bottom: 4px; }
 .mobile-nav, .main .reader-start { display: none; }
 .main { width: 86%; margin: 0 auto; padding: 48px clamp(24px, 3vw, 56px) 88px; }
 .chapter { scroll-margin-top: 26px; margin-bottom: 64px; }
-.chapter > h3[id] { scroll-margin-top: inherit; }
+.chapter h3[id], .chapter h4[id] { scroll-margin-top: inherit; }
+.nav-sublist .nav-sublist { margin-left: 12px; }
 h1, h2, h3 { line-height: 1.35; font-weight: 720; letter-spacing: -.02em; }
 h1 { font-size: clamp(28px, 4vw, 40px); margin: 0 0 14px; }
 h2 { font-size: clamp(23px, 3vw, 29px); margin: 0 0 18px; }
@@ -79,6 +80,9 @@ pre code { background: none; color: inherit; padding: 0; overflow-wrap: normal; 
 .step-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .step-choice[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent); }
 .diagram-canvas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(36px, .7fr) minmax(0, 1fr); align-items: center; gap: 8px; min-height: 132px; }
+.diagram-canvas.multi-hop { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.diagram-canvas.multi-hop .scene-actor { flex: 1 1 130px; min-width: 112px; }
+.diagram-canvas.multi-hop .connection { flex: 0.7 1 56px; min-width: 44px; }
 .scene-actor { min-width: 0; border: 1px solid #cbd5e1; border-radius: 12px; padding: 15px 11px; text-align: center; background: #f8fafc; overflow-wrap: anywhere; }
 .scene-actor.active { background: var(--accent-soft); border: 2px solid var(--accent); }
 .scene-actor.done { background: var(--green-soft); border-color: var(--green); }
@@ -126,6 +130,7 @@ details p { margin: 10px 0 0; }
   <div class="subtitle">从一个程序到另一个程序</div>
   <nav aria-label="章节目录">
     <div class="nav-title">章节目录</div>
+    <!-- TEMPLATE:NAV_START -->
     <ul class="nav-list">
       <li><a href="#intro" aria-current="location">为什么需要传递消息</a></li>
       <li><a href="#walkthrough">消息传递逐步演示</a></li>
@@ -139,6 +144,7 @@ details p { margin: 10px 0 0; }
       </li>
       <li><a href="#quiz">小结与自测</a></li>
     </ul>
+    <!-- TEMPLATE:NAV_END -->
   </nav>
   <aside class="reader-start"><strong>读者起点</strong><span>已了解程序如何运行；从两个程序需要交换数据讲起。</span></aside>
 </aside>
@@ -157,8 +163,8 @@ details p { margin: 10px 0 0; }
       <div class="controls" aria-label="演示控制">
         <button class="btn primary" data-action="start" type="button">发送消息</button>
         <button class="btn" data-action="prev" type="button" disabled>上一步</button>
-        <button class="btn" data-action="next" type="button" disabled>下一步</button>
-        <button class="btn" data-action="reset" type="button">重置</button>
+        <button class="btn" data-action="next" type="button">下一步</button>
+        <button class="btn" data-action="reset" type="button" disabled>重置</button>
         <span class="step-status" data-ui="progress">初始状态 · 0 / 3</span>
       </div>
       <div class="step-picker" aria-label="选择演示步骤">
@@ -172,7 +178,7 @@ details p { margin: 10px 0 0; }
         <div class="scene-actor" data-actor="receiver"><div class="actor-label">程序 B</div><div class="actor-state" data-ui="receiver">等待接收</div></div>
       </div>
       <div class="step-explain" aria-live="polite"><strong data-ui="title">初始状态</strong><p data-ui="description">程序 A 准备好数据，程序 B 等待接收。</p></div>
-      <div class="table-wrap state-table"><table><thead><tr><th>参与者</th><th>当前状态</th></tr></thead><tbody><tr><td>程序 A</td><td data-ui="sender-table">准备发送</td></tr><tr><td>程序 B</td><td data-ui="receiver-table">等待接收</td></tr><tr><td>消息位置</td><td data-ui="message-table">尚未发出</td></tr></tbody></table></div>
+      <div class="table-wrap state-table"><table><thead><tr><th>参与者</th><th>当前状态</th></tr></thead><tbody></tbody></table></div>
       <figcaption class="diagram-caption">图和状态表同步显示每一步的结果。可以回退、跳到某一步或重置后重新执行。</figcaption>
     </figure>
   </section>
@@ -221,7 +227,10 @@ details p { margin: 10px 0 0; }
     if (mobileSelect) {
       const option = document.createElement('option');
       option.value = '#' + item.id;
-      option.textContent = (item.link.closest('.nav-sublist') ? '↳ ' : '') + item.link.textContent;
+      let depth = 0;
+      let cur = item.link.closest('.nav-sublist');
+      while (cur) { depth++; cur = cur.parentElement?.closest('.nav-sublist'); }
+      option.textContent = (depth ? '　'.repeat(depth - 1) + '↳ ' : '') + item.link.textContent;
       mobileSelect.appendChild(option);
     }
   });
@@ -233,44 +242,84 @@ details p { margin: 10px 0 0; }
   window.addEventListener('hashchange', updateCurrent);
   updateCurrent();
 
-  // Each diagram uses its own state model. Adapt both data and graphics to the taught mechanism.
+  // Generic data-driven stepper. Each demo is an array of step objects; the
+  // stepper canvas declares actors/links via [data-actor] and state labels via
+  // [data-ui="<actor-id>"], so any topology works without per-demo JS.
+  // Step schema (keep in sync with references/html-guide.md):
+  //   title (required), description, states {actorId: text}, active [id],
+  //   done [id], packet (string|false|{on,text}|[{on,text}]), table [[key, value], ...]
   const demos = {
     message: [
-      {title:'初始状态', description:'程序 A 准备好数据，程序 B 等待接收。', sender:'准备发送', receiver:'等待接收', location:'尚未发出', active:[], complete:[], packet:false},
-      {title:'第 1 步：发出消息', description:'A 发起发送操作，形成一份要交给 B 的消息。', sender:'已经发起发送', receiver:'等待接收', location:'从 A 发出', active:['sender'], complete:[], packet:false},
-      {title:'第 2 步：消息传递中', description:'消息经过通信路径前往 B，图中的蓝色路径标明当前正在发生的传递。', sender:'已发出', receiver:'等待接收', location:'通信路径中', active:['path'], complete:['sender'], packet:true},
-      {title:'第 3 步：B 收到消息', description:'消息到达 B，接收方获得数据。本例的单向传递结束。', sender:'已发出', receiver:'已经收到', location:'程序 B', active:['receiver'], complete:['sender'], packet:false}
+      {title:'初始状态', description:'程序 A 准备好数据，程序 B 等待接收。', states:{'sender':'准备发送','receiver':'等待接收'}, active:[], done:[], packet:false, table:[['程序 A','准备发送'],['程序 B','等待接收'],['消息位置','尚未发出']]},
+      {title:'第 1 步：发出消息', description:'A 发起发送操作，形成一份要交给 B 的消息。', states:{'sender':'已经发起发送','receiver':'等待接收'}, active:['sender'], done:[], packet:false, table:[['程序 A','已经发起发送'],['程序 B','等待接收'],['消息位置','从 A 发出']]},
+      {title:'第 2 步：消息传递中', description:'消息经过通信路径前往 B，图中的蓝色路径标明当前正在发生的传递。', states:{'sender':'已发出','receiver':'等待接收'}, active:['path'], done:['sender'], packet:'消息', table:[['程序 A','已发出'],['程序 B','等待接收'],['消息位置','通信路径中']]},
+      {title:'第 3 步：B 收到消息', description:'消息到达 B，接收方获得数据。本例的单向传递结束。', states:{'sender':'已发出','receiver':'已经收到'}, active:['receiver'], done:['sender'], packet:false, table:[['程序 A','已发出'],['程序 B','已经收到'],['消息位置','程序 B']]}
     ]
   };
   document.querySelectorAll('.stepper[data-demo]').forEach(demo => {
     const stages = demos[demo.dataset.demo];
-    if (!stages || stages.length < 2) return;
+    if (!Array.isArray(stages) || stages.length < 2) return;
     const ui = name => demo.querySelector('[data-ui="' + name + '"]');
     const action = name => demo.querySelector('[data-action="' + name + '"]');
     const actors = [...demo.querySelectorAll('[data-actor]')];
+    const packets = [...demo.querySelectorAll('[data-ui="packet"]')];
     const jumpButtons = [...demo.querySelectorAll('[data-goto]')];
+    const tbody = demo.querySelector('.state-table tbody');
     const last = stages.length - 1;
     let index = 0;
+    function renderPackets(spec) {
+      packets.forEach(p => { p.hidden = true; });
+      if (!spec) return;
+      if (typeof spec === 'string') {
+        if (packets[0]) {
+          packets[0].hidden = false;
+          packets[0].textContent = spec;
+        }
+        return;
+      }
+      const list = Array.isArray(spec) ? spec : [spec];
+      list.forEach(item => {
+        if (!item || !item.on) return;
+        const host = demo.querySelector('[data-actor="' + item.on + '"]');
+        const pkt = host ? host.querySelector('[data-ui="packet"]') : null;
+        if (pkt) {
+          pkt.hidden = false;
+          if (typeof item.text === 'string') pkt.textContent = item.text;
+        }
+      });
+    }
     function render() {
       const stage = stages[index];
-      ui('title').textContent = stage.title;
-      ui('description').textContent = stage.description;
-      ui('sender').textContent = stage.sender;
-      ui('receiver').textContent = stage.receiver;
-      ui('sender-table').textContent = stage.sender;
-      ui('receiver-table').textContent = stage.receiver;
-      ui('message-table').textContent = stage.location;
-      ui('packet').hidden = !stage.packet;
-      ui('progress').textContent = index === 0 ? '初始状态 · 0 / ' + last : '第 ' + index + ' / ' + last + ' 步';
-      action('prev').disabled = index === 0;
-      action('next').disabled = index === 0 || index === last;
-      action('start').disabled = index > 0 && index < last;
-      action('start').textContent = index === last ? '再次发送' : '发送消息';
+      if (ui('title')) ui('title').textContent = stage.title;
+      if (ui('description')) ui('description').textContent = stage.description || '';
+      if (ui('progress')) ui('progress').textContent = index === 0 ? '初始状态 · 0 / ' + last : '第 ' + index + ' / ' + last + ' 步';
+      const states = stage.states || {};
       actors.forEach(actor => {
         const name = actor.dataset.actor;
-        actor.classList.toggle('active', stage.active.includes(name));
-        actor.classList.toggle('done', stage.complete.includes(name));
+        const label = ui(name);
+        if (label && states[name] != null) label.textContent = states[name];
+        actor.classList.toggle('active', (stage.active || []).includes(name));
+        actor.classList.toggle('done', (stage.done || []).includes(name));
       });
+      renderPackets(stage.packet);
+      if (tbody) {
+        const rows = stage.table || [];
+        const frag = document.createDocumentFragment();
+        rows.forEach(([k, v]) => {
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td');
+          const td2 = document.createElement('td');
+          td1.textContent = k == null ? '' : String(k);
+          td2.textContent = v == null ? '' : String(v);
+          tr.append(td1, td2);
+          frag.appendChild(tr);
+        });
+        tbody.replaceChildren(frag);
+      }
+      if (action('prev')) action('prev').disabled = index === 0;
+      if (action('next')) action('next').disabled = index === last;
+      if (action('start')) action('start').disabled = index > 0;
+      if (action('reset')) action('reset').disabled = index === 0;
       jumpButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.goto) === index)));
     }
     function goTo(step) {
@@ -278,10 +327,10 @@ details p { margin: 10px 0 0; }
       index = step;
       render();
     }
-    action('start').addEventListener('click', () => goTo(1));
-    action('prev').addEventListener('click', () => goTo(index - 1));
-    action('next').addEventListener('click', () => goTo(index + 1));
-    action('reset').addEventListener('click', () => goTo(0));
+    action('start')?.addEventListener('click', () => goTo(1));
+    action('prev')?.addEventListener('click', () => goTo(index - 1));
+    action('next')?.addEventListener('click', () => goTo(index + 1));
+    action('reset')?.addEventListener('click', () => goTo(0));
     jumpButtons.forEach(button => button.addEventListener('click', () => goTo(Number(button.dataset.goto))));
     render();
   });

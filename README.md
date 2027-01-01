@@ -1,66 +1,64 @@
 # awesome-agent-tools
 
-个人自用的 Agent 扩展集合：各类 Agent（Codex / Claude Code 等）的 Skill、MCP Tool、全局提示词等。
+在这个仓库统一维护 Codex 和 DeepSeek Harness（DSH）的全局提示词、按需规则和自有 Skills。两个宿主通过软链接读取同一份文件。日常直接改仓库里的源文件，用 Git 管理版本。
 
-## 目录结构
+## 首次关联
 
+把仓库放在准备长期保留的位置，在仓库根目录先预览链接计划。
+
+```bash
+./link-global-agents-and-skills.sh --dry-run
 ```
-skills/   # Agent Skills，每个子目录一个 skill，入口为 SKILL.md
-mcp/      # MCP Tools（规划中）
-prompts/  # 各 Agent 的全局提示词（AGENTS.md）快照，按 Agent 分目录
-setup/    # Mac 装机与开发环境配置指南及交互式脚本
-clean/    # Mac 开发工具大缓存记录、收敛配置与清理指南
+
+检查输出中的改指、备份和冲突项。确认后运行同一个脚本建立链接。
+
+```bash
+./link-global-agents-and-skills.sh
 ```
+
+[脚本](link-global-agents-and-skills.sh) 只处理配置目录已存在的宿主。可以只装其中一个，安装另一个后再运行。自定义配置目录时，脚本读取 `CODEX_HOME` 和 `DSH_HOME`，共享规则仍放在 `~/.agents/rules/`。
+
+| 在仓库里维护 | Codex 默认路径 | DSH 默认路径 |
+| --- | --- | --- |
+| [prompts/agents/AGENTS.md](prompts/agents/AGENTS.md) | `~/.codex/AGENTS.md` | `~/.dsh/AGENTS.md` |
+| [prompts/agents/rules/](prompts/agents/rules/) | `~/.agents/rules/<文件名>` | `~/.agents/rules/<文件名>` |
+| [skills/](skills/)`<技能名>/` | `~/.codex/skills/<技能名>/` | `~/.dsh/skills/<技能名>/` |
+
+## 日常维护
+
+- **修改已有内容**。直接编辑 `prompts/agents/AGENTS.md`、`prompts/agents/rules/` 或 `skills/<技能名>/` 下的文件。链接保持有效，无需重新运行脚本。可在新会话中验证改动。
+- **新增 Skill**。创建 `skills/<技能名>/SKILL.md`，再运行脚本。脚本按技能名链接整个目录，跳过缺少 `SKILL.md` 的目录。内置和第三方 Skills 可留在原处。
+- **新增规则**。在 `prompts/agents/rules/` 添加文件，在全局提示词中写明读取条件和路径，再运行脚本。详见[规则维护说明](prompts/README.md)。
+- **移动仓库或重命名条目**。从新位置重新运行脚本。删除或重命名 Skill、规则后，脚本不会自动清理旧名称的链接。
+
+## 已有文件怎么处理
+
+| 目标状态 | 脚本行为 |
+| --- | --- |
+| 路径空闲 | 创建软链接 |
+| 已有软链接 | 指向正确则复用，指向错误或失效则更新 |
+| 宿主的 `AGENTS.md` 是普通文件 | 先备份到 `/tmp/agents-link-backup.*`，再替换为链接，输出备份路径 |
+| 同名 Skill 或规则被真实文件或目录占用 | 保留原件，报告冲突，继续处理其他条目。不同名的内容不动 |
+
+共享规则默认逐文件链接。若 `~/.agents/rules` 本身是软链接，脚本会复用或更新整个目录链接，不会向旧目录写入文件。
+
+出现冲突时，脚本以状态码 `2` 退出，其他已完成的链接会保留。检查冲突路径，把需要保留的内容合并到仓库或另行备份，腾出同名路径后再运行。可再次用 `--dry-run` 检查是否还有待处理项。
 
 ## 收录内容
 
 | 名称 | 类型 | 说明 |
 | --- | --- | --- |
 | [tech-guide-html](skills/tech-guide-html) | Skill | 从程序员视角生成单文件、带内联 SVG 架构配图的可视化 HTML 技术教程，并附最小化可运行 Demo |
-| [explain-concepts-and-principles](skills/explain-concepts-and-principles) | Skill | 循序渐进讲解概念、机制与架构原理，主动确认下钻方向，支持生成带二级目录和动态演示的交互式 HTML 图解 |
+| [explain-concepts-and-principles](skills/explain-concepts-and-principles) | Skill | 从熟悉的问题讲懂概念和机制，或结合源码逐步解构项目与插件。支持多轮追问、教学路线校验和离线交互式 HTML 图解 |
 | [wechat-local-export](skills/wechat-local-export) | Skill | 本机 macOS 微信（4.x）聊天记录导出：使用已保存密钥快照 `db_storage`，导出 Markdown / HTML、原图与引用消息预览 |
-| [deepseek-harness](prompts/deepseek-harness) | 全局提示词 | DeepSeek Harness 全局 `AGENTS.md` 快照（源：`~/.dsh/AGENTS.md`） |
-| [chatgpt](prompts/chatgpt) | 全局提示词 | ChatGPT（Codex 桌面端）全局 `AGENTS.md` 快照（源：`~/.codex/AGENTS.md`） |
+| [全局提示词与按需规则](prompts/README.md) | 提示词 | Codex 与 DeepSeek Harness 共用的执行规范，以及架构、桌面界面和 macOS 调试规则 |
 | [setup/python](setup/python) | 装机配置 | Mac 干净 Python（`uv`）环境原理、操作步骤与交互式 Agent 配置脚本 |
 | [setup/terminal](setup/terminal) | 装机配置 | Mac 终端与 Shell 环境：Warp + zsh 默认配置与 `~/.zprofile` / `~/.zshrc` 分工 |
 | [setup/node](setup/node) | 装机配置 | Mac 干净 Node.js（独立版 `pnpm` + `pnpm runtime`）环境原理与操作步骤 |
 | [clean/cargo](clean/cargo) | 缓存清理 | Cargo（Rust）全局编译产物（`~/.cache/target`）收敛配置与各类缓存清理命令 |
 
-## 目录约定
+## 目录约定与其他工具
 
-每个 skill / mcp 目录自包含，便于单独安装和阅读：
-
-- `SKILL.md`（或工具入口）：Agent 实际读取的指令
-- `README.md`：面向人的介绍，含图示与使用示例
-- `assets/*.svg`：README 引用的图示，仓库内联、零外部依赖
-- `prompts/<agent>/AGENTS.md`：对应 Agent 全局提示词的原样快照，源路径与同步方式见 [prompts/README.md](prompts/README.md)
-
-## 安装与同步（软链接）
-
-本仓库是自有 skill 的**唯一事实源**：具体内容只在 `skills/<name>/` 下修改，各 Agent 的 skills 目录通过**软链接（symlink）**引用，避免复制后出现版本漂移。
-
-以 `tech-guide-html` 为例，将 `<name>` 替换为实际 skill 目录名即可：
-
-```bash
-REPO=/Users/pony/work/soft/awesome-agent-tools
-
-# DeepSeek Harness（用户级目录，优先级高于 ~/.agents/skills）
-ln -s "$REPO/skills/<name>" ~/.dsh/skills/<name>
-
-# Codex
-ln -s "$REPO/skills/<name>" ~/.codex/skills/<name>
-```
-
-说明：
-
-- 若目标路径已存在旧的复制目录，请先备份（如 `cp -R ~/.dsh/skills/<name> /tmp/`）再移除，然后执行 `ln -s`。
-- DSH 与 Codex 也会扫描共享目录 `~/.agents/skills`；若同一 skill 在多处存在，DSH 按项目 `.dsh/skills` > 项目 `.agents/skills` > `~/.dsh/skills` > `~/.agents/skills` 的优先级取先者，建议同名 skill 统一指向本仓库同一目录。
-- `~/.codex/skills/.system` 为 Codex 内置系统 skill，请勿改动。
-- 第三方或工具自动安装的 skill（如 `lark-*`）保留在 `~/.agents/skills` 即可，无需纳入本仓库。
-
-也可以用 Codex 自带的 skill-installer 从 GitHub 安装（复制模式，后续仓库更新不会自动同步）：
-
-```bash
-python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
-  --repo bytedd/awesome-agent-tools --path skills/<name>
-```
+- [setup/](setup/) 收录 Mac 装机与开发环境配置指南及交互式脚本。
+- [clean/](clean/) 收录 Mac 开发工具的缓存配置与清理指南。
+- `mcp/` 用于规划中的 MCP 工具。每个 Skill 或 MCP 工具独立成目录，使用 `README.md` 介绍用法，图示放在 `assets/` 下。

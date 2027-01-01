@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
 # 将当前仓库的全局 AGENTS.md 与各技能目录软链接到 DSH 与 ChatGPT（Codex）的默认目录。
+# 两个宿主共用 ~/.agents/rules，按文件链接规则，兼容已有的整目录软链接。
 # 真实文件只保留在当前仓库；重复执行结果一致（幂等）。
 #
 # 用法：
@@ -29,6 +30,8 @@ done
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 AGENTS_SRC="$ROOT_DIR/prompts/agents/AGENTS.md"
+RULES_SRC_DIR="$ROOT_DIR/prompts/agents/rules"
+RULES_DST="$HOME/.agents/rules"
 SKILLS_SRC_DIR="$ROOT_DIR/skills"
 
 DSH_TARGET_HOME="${DSH_HOME:-$HOME/.dsh}"
@@ -36,6 +39,10 @@ CODEX_TARGET_HOME="${CODEX_HOME:-$HOME/.codex}"
 
 if [ ! -f "$AGENTS_SRC" ]; then
   echo "错误：找不到全局 AGENTS.md 源文件: $AGENTS_SRC" >&2
+  exit 1
+fi
+if [ ! -d "$RULES_SRC_DIR" ]; then
+  echo "错误：找不到共享规则源目录: $RULES_SRC_DIR" >&2
   exit 1
 fi
 if [ ! -d "$SKILLS_SRC_DIR" ]; then
@@ -65,16 +72,17 @@ atomic_symlink() {
   dir="$(dirname "$dst")"
   base="$(basename "$dst")"
   tmp="$dir/.$base.lnk.$$.$RANDOM"
-  if [ "$DRY_RUN" -eq 1 ]; then
-    echo "  [dry-run] ln -s $src $tmp && mv -f $tmp $dst"
-    return 0
-  fi
-  ln -s "$src" "$tmp"
-  mv -f "$tmp" "$dst"
+  # 目标若是指向目录的软链接，避免 mv 把临时链接移入旧目录。
+  local mv_flags="-fT"
+  case "$OSTYPE" in
+    darwin*|*bsd*) mv_flags="-fh" ;;
+  esac
+  run_cmd ln -s "$src" "$tmp"
+  run_cmd mv "$mv_flags" "$tmp" "$dst"
 }
 
 # kind=agents: 同名普通文件先备份再替换
-# kind=skill:  同名真实目录/文件不删除，跳过并计入冲突
+# kind=skill/rules:  同名真实目录/文件不删除，跳过并计入冲突
 link_item() {
   local kind="$1" src="$2" dst="$3" label="$4"
   if [ -L "$dst" ]; then
@@ -110,6 +118,43 @@ link_item() {
   echo "[新建链接] $label: $dst -> $src"
   run_cmd ln -s "$src" "$dst"
   COUNT_NEW=$((COUNT_NEW + 1))
+}
+
+link_rule() {
+  local src="$1" dst="$2" label="$3" before="$CONFLICTS"
+  link_item "rules" "$src" "$dst" "$label"
+  if [ "$DRY_RUN" -eq 0 ] && [ "$CONFLICTS" -eq "$before" ] &&
+     { [ ! -L "$dst" ] || [ ! "$dst" -ef "$src" ]; }; then
+    echo "校验失败：$dst 未指向 $src" >&2
+    exit 1
+  fi
+}
+
+link_shared_rules() {
+  local dir src name
+  # 已有整目录软链接时只处理链接本身，不能向它指向的目录写入。
+  if [ -L "$RULES_DST" ]; then
+    link_rule "$RULES_SRC_DIR" "$RULES_DST" "共享规则目录"
+    return 0
+  fi
+
+  for dir in "${RULES_DST%/*}" "$RULES_DST"; do
+    [ -d "$dir" ] && continue
+    if [ -e "$dir" ] || [ -L "$dir" ]; then
+      echo "[冲突跳过] $dir 不是可用目录，无法链接共享规则。" >&2
+      CONFLICTS=$((CONFLICTS + 1))
+      return 0
+    fi
+  done
+  if [ ! -d "$RULES_DST" ]; then
+    run_cmd mkdir -p "$RULES_DST"
+  fi
+
+  for src in "$RULES_SRC_DIR"/*; do
+    [ -f "$src" ] || continue
+    name="${src##*/}"
+    link_rule "$src" "$RULES_DST/$name" "rule:$name"
+  done
 }
 
 process_target() {
@@ -153,6 +198,9 @@ process_target() {
   shopt -u nullglob
 }
 
+if [ -d "$DSH_TARGET_HOME" ] || [ -d "$CODEX_TARGET_HOME" ]; then
+  link_shared_rules
+fi
 process_target "DSH" "$DSH_TARGET_HOME"
 process_target "ChatGPT" "$CODEX_TARGET_HOME"
 

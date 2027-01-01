@@ -1,103 +1,112 @@
-# 教学路线与分支工作流
+# 教学路线与多轮恢复
 
-用于多概念、跨层次、多轮学习的讲解。先建立路线，随着真实讲解和用户选择更新，避免模型在下钻过程中丢失原始目标。工作记录可放在当前任务的获准临时或工作目录中，它不是必须展示给读者的交付物。
+一份计划记录“读者从哪来、现在讲到哪、为什么可以继续”。主讲者在当前任务的独立临时目录保存 `learning-plan.json`。只记必要的教学摘要、证据定位与进度，不保存原始私有材料或整段对话。短讲直接在上下文完成。
 
-## 1. 建立路线
+## 1. 组织路线
 
-先根据主指令与用户确认本次学习起点，在正文开头说明确认过的起点。再列出读者已经确认的已知事实，挑选帮助其完成最终目标的关键概念。对每个概念问：
+确定用户要能独立解释、推演或迁移什么。区分读者明确掌握的前提、只用过的东西和暂时假设。从熟悉的问题反推最少的知识点，按阅读顺序排列。标题、表格、图注或演示先出现的陌生词同样需要前提。硬依赖只能指向已知或前面已教的内容。问题之间的递进、并列和替代不一定构成硬依赖。协作与循环在实际执行路径中表达。
 
-- 为什么需要它？
-- 它是如何实现的？
-- 理解其核心机制依赖什么？
-- 哪项底层原理具有独立学习价值，会明显加深或扩展当前教学？
+从 Skill 目录运行，使用 Python 3.9+。初稿前及依赖、选择变更后执行第一条，交付前按形式执行第二条或第三条。脚本只读本地输入。无法运行时逐项人工核查并说明缺失的自动检查。
 
-依据问题而非术语的数量决定下钻分支。必需的前置知识直接加入主线，放在使用它的概念之前；独立的深入主题作为可选择分支。不要因为底层主题复杂，就省略当前主线必需的知识。
+```sh
+python3 scripts/check_learning_plan.py "$TASK_DIR/learning-plan.json" --phase plan
+python3 scripts/check_learning_plan.py "$TASK_DIR/learning-plan.json" --phase final
+python3 scripts/check_learning_plan.py "$TASK_DIR/learning-plan.json" --phase final --meta "$TASK_DIR/meta.json"
+```
 
-用如下 JSON 结构记录路线。ID 仅用于校验及恢复上下文，读者仍阅读自然语言标题。
+## 2. v2 字段与最小通用计划
+
+- `version` 为整数 2，`mode` 取 `concept / system / project`，`goal` 是目标。`output_format` 在等待选择时可为 null，最终填写 `chat / html` 或指定形式。`known` 只列明确已知的 ID。可用 `reader` 补记假设。
+- `topics` 依阅读顺序填写。每项需 `id / title / question / requires / status`。`planned` 是待讲，`explained` 是已实际解释并检查，须填 `answer`。最终每项都要讲完。不要仅改状态来消除错误。
+- 可选 `depth` 取 `intuition / mechanism / walkthrough`，记录已展示深度。`understanding` 默认 `unknown`。用户明确反馈或完成推演后才用 `confirmed` 并写简短 `confirmation`。用户未懂时用 `needs_help`，先补讲，之后没有反馈就回到未知。给出答案不代表用户答对。
+- 可选 `relations` 每项有 `from / to` 指向主题，`kind` 取 `progression / parallel / alternative`，只作叙述提示。HTML 每项 `section_id` 对应目录 ID，可合章，按目录深度优先顺序校验。章内实际锚点、图示和语义另查。
 
 ```json
 {
-  "goal": "理解 K8s 的网络方案",
-  "output_format": null,
-  "known": ["physical-machine", "ip", "mac"],
+  "version": 2, "mode": "system", "goal": "理解文件读取结果如何影响下一步",
+  "output_format": "chat", "known": ["chat"],
   "topics": [
-    {"id": "program-port", "title": "物理机运行多个程序", "requires": ["physical-machine", "ip"], "status": "planned"},
-    {"id": "container", "title": "容器解决环境管理问题", "requires": ["program-port"], "status": "planned"},
-    {"id": "node", "title": "K8s 如何管理多台机器", "requires": ["container", "physical-machine"], "status": "planned"},
-    {"id": "pod", "title": "Pod 如何组织运行中的容器", "requires": ["container", "node"], "status": "planned"},
-    {"id": "network-namespace", "title": "同一台机器如何拥有多套网络环境", "requires": ["container", "ip"], "status": "planned"},
-    {"id": "pod-network", "title": "Pod 如何拥有自己的网卡与 IP", "requires": ["pod", "network-namespace", "mac"], "status": "planned"},
-    {"id": "cross-node", "title": "不同节点上的 Pod 如何通信", "requires": ["node", "pod-network"], "status": "planned"},
-    {"id": "network-modes", "title": "跨节点通信有哪些方案及取舍", "requires": ["cross-node"], "status": "planned"}
+    {"id": "read", "title": "取得新内容", "question": "对话里没有最新内容，怎么知道文件改了什么？", "requires": ["chat"], "status": "planned"},
+    {"id": "decide", "title": "根据结果行动", "question": "读取失败还能直接总结吗？", "requires": ["read"], "status": "planned"}
   ],
-  "branches": [
-    {
-      "id": "container-isolation",
-      "at": "container",
-      "resume": "node",
-      "question": "容器共享 Linux 内核，怎样做到各自看到不同文件、进程和网络，并限制 CPU、内存？是否深入了解这一层？",
-      "decision": "unasked"
-    }
-  ]
+  "branches": []
 }
 ```
 
-字段规则：
+## 3. 中断、深入和返回
 
-- `output_format` 表示确定的交付形式，尚待选择时为 null。按本次讲解已确认的形式填写 `chat`（对话内讲解）、`html`（独立图解）或其他指定形式。final 阶段要求此字段非空。
-- `known` 仅列读者为本次讲解确认已经掌握的概念 ID。此前对话可以用于推荐起点，实际路线应以本次确认的基础为准。
-- `topics` 按预计阅读顺序排列。每个 topic 的 `requires` 引用已知概念或先前的 topic。状态 `planned` 表示尚未讲完，`explained` 表示本次讲解已实际解释并检查了该概念。
-- `branches` 都是可选的深入主题。`at` 指向引出分支的 topic，`resume` 指向它在主线中的紧邻下一 topic，仅当 `at` 已位于主线末尾时使用 null。稍后回访分支时，从实际暂停的主线位置继续，避免重讲已经完成的内容。
-- 分支状态 `unasked` 表示尚未提出，`asked` 表示已提出并等待选择，`deferred` 表示用户选择暂缓，`accepted` 表示用户选择在当前学习任务内深入且尚未完成，`completed` 表示触发主题已讲清且子主题实际讲解并检查完毕。按真实进度更新。用户已明确选择时可直接记录 `deferred` 或 `accepted`，可再次选择之前暂缓的分支。
-- 对复杂的下钻主题单独建立子路线，并保留父分支及恢复位置。子主题也允许识别新的分支。回到父主题前，先完成当前子路线；如用户选择中途返回，将相关未完成分支记录为暂缓。
+必要前提当场补，影响后文时复查依赖它的说明和图示。可选分支放在 `branches` 中，按进入顺序排列。每项记录唯一 `id`、引出它的主线主题 `at`、`question`、`decision` 和 `resume`。多个分支可以来自同一主线主题。
 
-在开始讲解前校验计划，路径以实际安装位置和临时路线文件为准：
+- 发现方向记 `unasked`。主线闭环后实际问到才改为 `asked`。未答保持原状，仍可交付。用户明确暂缓、拒绝或要求不再提问时记 `deferred`。不重复问，用户主动要求时可直接进入 `accepted`。
+- 深入前更新真实暂停位置。`resume` 是返回点，`topic` 可指任一主线主题或先前的父分支，允许回到同节。主线已结束、没有返回任务时用 null。顶层 `checkpoint` 保存当前暂停位置，字段与返回点相同。分支嵌套时从最近一层返回，先恢复目标与已讲结论，再用 `next_action` 继续。恢复完毕清空顶层暂停点。
+- 已接受且已讲解复验才记 `completed`。用户明确要求跳回时，未完成项改为暂缓。新增分支、换目标或上下文压缩后先核对对话，沿用已确认的条件。旧返回位置失效时先更新路线。
+- 最终不能遗留 `needs_help`、`unasked`、`accepted` 或非空 `checkpoint`。以下示例展示一个进行中的分支。若读者在询问子 Agent 时需要补前提，补清后直接回到规则交接。
 
-```sh
-python3 scripts/check_learning_plan.py /tmp/learning-plan.json --phase plan
+```json
+{
+  "id": "context", "at": "handoff", "question": "新开的执行者看得见什么？",
+  "decision": "accepted",
+  "resume": {"topic": "handoff", "question": "谁交代原始要求？", "last_result": "主对话已经分配调查任务", "next_action": "核对启动说明与执行者规则"}
+}
 ```
 
-## 2. 按路线推进并处理用户选择
+## 4. 项目计划示例
 
-对每一节，先交代当前问题、必要前提、真正的因果或操作过程，再说明名称。在图中用一致的对象、方向、地址和状态来验证过程。
+以下为单个教学单元。`case` 固定贯穿场景，`source` 指明版本和根位置，`evidence` 每项带唯一 ID、`kind`（`source / instruction / run / author`）和可定位的 `ref`。项目主题用 `evidence` 引用依据。重要决策用 `design` 对比朴素办法、局限、机制、替代与代价，`basis` 取 `author / inference / hypothesis`。使用 `author` 时本主题必须引用作者证据，还需核对作者原话。
 
-到达 `at` 对应的概念后，按主指令在对话中提问，可在交付前集中问。只有通过交互工具发出了问题，或工具不可用、失败时将完整选择题写进本轮交付回复，才将题中覆盖的分支记为 `asked`。写入教程、准备了提问、工具调用失败或显示默认选项都不代表用户已作选择。
+`traces` 的 `steps` 引用主题，按实际执行顺序，允许重复。完整项目交付至少一个关键设计、一条 `normal` 和一条 `contrast` 或 `failure` 路径及非空结果。证据受限时填 `scope: "partial"` 和非空 `limitations`，说明缺少的证据、受影响的结论和无法走完的路径。无来源的主题须写 `unknown`，不得补造实现。保留已知依据，报告部分分析。
 
-未答时保留 `asked`，照常交付主线。用户明确暂缓或要求不再询问时，对相应分支记为 `deferred`。若用户选择立即深入，记为 `accepted`，保存当前暂停位置，以同一套标准讲完子主题后记为 `completed`，再继续尚未讲解的主线。只有选择会实质改变当前请求的主线、交付范围或必要前提时才等待用户决定后推进依赖该选择的内容。
-
-暂停、转向、跨轮次或者压缩上下文时保留：原始目标、本次已确认的学习起点、已选定的输出形式、最近讲完的概念、当前分支的具体问题、已获得的用户选择、下钻的进度以及返回主线的对应位置。接下来继续，不重复询问已决定的问题。
-
-## 3. 交付前双重核查
-
-对照实际正文与演示核查每个 topic 的状态及依赖。凡正文出现重要实现原理但讲解不够的，要么补成前置 topic，要么增加待选择分支。对照用户真实回复更新各个分支决定。检查图和例子能否完整推演；发现问题时执行 SKILL.md 的修复闭环。
-
-逐项核对正文、文末推荐和路线。把写作时新发现的独立方向补进 `branches`，对所有 `unasked` 分支补问并更新状态，再执行交付检查：
-
-```sh
-python3 scripts/check_learning_plan.py /tmp/learning-plan.json --phase final
+```json
+{
+  "version": 2,
+  "mode": "project",
+  "goal": "能区分只查原因和修复请求，并判断何时可声称已经修好",
+  "output_format": "chat",
+  "known": ["ask-ai"],
+  "case": "页面静止时偶尔自行滚动",
+  "source": "cursor/plugins@6806285baa693aa11896f68bdb1b9d12d54ff779/pstack",
+  "evidence": [
+    {"id": "fix", "kind": "instruction", "ref": "skills/poteto-mode/playbooks/bug-fix.md#L7-L15"},
+    {"id": "inspect", "kind": "instruction", "ref": "skills/poteto-mode/playbooks/investigation.md#L5-L12"},
+    {"id": "entry", "kind": "instruction", "ref": "skills/poteto-mode/SKILL.md#L106-L110"}
+  ],
+  "topics": [
+    {
+      "id": "repro", "title": "让问题再次出现", "requires": ["ask-ai"],
+      "question": "修改前从未见过页面移动，改完后没动能证明什么？",
+      "answer": "先找出让故障再次出现的条件，留下比较依据。",
+      "status": "explained", "evidence": ["fix"]
+    },
+    {
+      "id": "verify", "title": "按相同条件复验", "requires": ["repro"],
+      "question": "换个页面测试通过，能说明原页面修好了吗？",
+      "answer": "回到原页面照原操作重试，证据不足时保留未验证结论。",
+      "status": "explained", "evidence": ["fix"]
+    },
+    {
+      "id": "choose", "title": "按目标选择工作手册", "requires": ["verify"],
+      "question": "只想查原因时，还要执行修改和复验吗？",
+      "answer": "只读调查和修复的目标不同，入口按请求选择工作手册。",
+      "status": "explained", "evidence": ["entry", "inspect", "fix"],
+      "design": {
+        "baseline": "用户手选清单", "limit": "用户可能不熟悉不同清单的范围",
+        "mechanism": "用请求目标选流程", "alternative": "流程少时继续手选",
+        "cost": "自动选择仍可能误判", "basis": "inference"
+      }
+    }
+  ],
+  "traces": [
+    {"kind": "normal", "steps": ["choose", "repro", "verify"], "result": "按同一操作复查后报告证据"},
+    {"kind": "contrast", "steps": ["choose"], "result": "只查原因，交付解释后停止"},
+    {"kind": "failure", "steps": ["choose", "repro", "verify"], "result": "原页面不可达，保留待验证"}
+  ],
+  "branches": [],
+  "checkpoint": null
+}
 ```
 
-主线仍有待讲主题或存在 `accepted` 分支时继续教学。`unasked` 只允许出现在计划阶段，交付时允许 `asked`、`deferred` 和 `completed`。脚本只能检查已声明的路线，需对照真实对话确认提问和选择，核实正文的技术事实、读者已知前提以及图文关系。
+## 5. 交付复核
 
-## 4. 行为验收用例
+把计划与实际对话、正文和演示对照。脚本不验证证据真实性、读者理解或自然语言中的前提，不能替代通读。计划里的主题顺序必须对应实际阅读顺序。上例先教学复现，实际执行先选择流程，两者各自核对。
 
-用实际讲解检查技能是否达到以下行为。对任一失败用例先找遗漏的因果、触发条件或状态，再局部修正技能。
-
-| 请求或反馈 | 期望行为 |
-| --- | --- |
-| 新开主题：“系统讲一下 Redis 的持久化机制，有哪些方式和取舍？” | 分别确认用户掌握的 Redis 基础和输出形式，例如是否已经懂 Redis 的内存存储、是否了解持久化目标。获得回答后按对应起点和形式讲解。 |
-| “给我画成类似上一篇的 HTML 图解。” | 已有明确的输出形式；先确认该新主题的起点，若用户同时已明确起点则直接制作 HTML，使用主指令中的页面模板。 |
-| HTML 讲解中的核心机制是一次消息传递、协议过程或生命周期 | 提供可点击实际动作的分步演示，进退、跳步、重置时同步更新图、解释和状态表。 |
-| 已在阅读 HTML 教程，继续询问某一节的细节 | 沿用当前形式处理局部补充或修改请求；围绕已经确认的同一步骤提出的理解类追问直接回答。 |
-| “讲讲 Pod。”（当前对话曾提及 Docker） | 提供具体起点选项：已懂容器直接讲 Pod、从 Docker 和容器开始、从 Linux 进程与物理机开始。基于已知对话推荐一项，请用户确认；按选择跳过已掌握层次，并在开头标明读者起点。 |
-| “完全不懂 K8s，讲它的网络模式，只懂物理网络。” | 用户已经明确读者起点为物理网络。开头说明这一点，从物理机和程序开始，逐步引出容器、Pod、软件网络以及跨节点问题；在容器处主动提出具体隔离原理的下钻选择。 |
-| “先讲容器底层原理。” | 这是独立下钻主题。先确认当前子主题的学习起点和输出形式（除非用户已明确指定），保存 K8s 主线恢复点，从已经解释过的容器场景引出命名空间、资源控制等必要概念；完成子主题后回到原主线。 |
-| 阅读 K8s 网络文章时追问“为什么 Pod 能包含多个容器、有自己的网络、容器又能共享它？” | 涉及进程、命名空间、Pod Sandbox、容器运行时等多个机制，属于独立下钻主题；先确认读者对 Docker、Linux 进程和命名空间的已知基础，并询问对话内讲解或独立 HTML 图解，再制作内容。 |
-| “暂时不用，接着讲网络。” | 记录该分支暂缓，接续主线；仍解释理解 Pod 网络必需的网络命名空间，不重复询问容器文件隔离等已暂缓的部分。 |
-| 用户尚未回答下钻选择，但要求先读完整网络教程 | 保留分支为 `asked`，正常完成主线并交付，以后可继续下钻。 |
-| Agent 教程文末列出上下文工程和工具标准化，尚未在对话中提问 | 主动问“接下来想先看哪一项？”选项为“上下文工程如何压缩长对话”“MCP 如何统一工具调用”“暂不下钻”。只问其中一项时，另一项仍为 `unasked`，无法通过 final。 |
-| HTML 已展开下钻 A、B，各有多个小节 | 两个父项下分别列出本章小节，桌面和窄屏都能直达指定小节。不再询问是否展开已完成的 A、B。 |
-| “网关发出第二次 ARP，为什么图上说它不广播？” | 回到实际消息和触发顺序，澄清自己新发起的查询与传播别人的查询，修正正文、图和演示中的相关内容。 |
-| 单纯追问“10.244.1.1 是谁的默认网关？” | 直接用当前例子的 Pod、网桥和节点解释；用户要求写回或指出正文错误时再修订文章。 |
-| 向初学者介绍 Mount Namespace（挂载命名空间） | 先说订单和日志程序都访问 `/app` 时，容器运行时可以让它们看到不同的文件和目录。Linux 用来分开两套文件系统挂载关系的机制叫挂载命名空间（Mount Namespace）。避免直接用没有解释的“挂载视图”替代这个术语的解释。 |
-| “什么是数据库索引？” | 先确认读者是已经理解表与 SQL 还是需要从数据如何查找开始，再用小例子解释索引为什么需要、怎样影响查找；无需创建大型教程或路线文件。 |
+旧计划没有版本或版本为 1 时，继续使用原规则，`resume` 是紧邻下一主题 ID，末尾为 null。旧计划直接校验，不自动重写。升级时另存副本，按新字段补齐真实信息后再检查，不将新字段混入无版本计划。
